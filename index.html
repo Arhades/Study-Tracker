@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Study Tracker</title>
+  <meta name="description" content="Minimalist daily study direction and progress tracker.">
+  <meta name="theme-color" content="#F7F6F2" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Study">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("study-tracker:v1");
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.theme === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          var meta = document.getElementById("meta-theme-color");
+          if (meta) meta.content = "#141513";
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-title-wrap">
+        <h1 class="topbar-title" id="topbar-title">Today</h1>
+      </div>
+      <button type="button" class="icon-btn" id="open-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- TODAY -->
+      <section class="view" id="view-today" role="tabpanel" aria-labelledby="tab-today">
+        <div class="focus-band">
+          <div class="consistency-row">
+            <span class="consistency-label" id="consistency-label">Last 7 days</span>
+            <div class="consistency-dots" id="consistency-dots" role="img" aria-label="7-day study activity"></div>
+          </div>
+          <label class="north-star-wrap">
+            <span class="sr-only">Current focus goal</span>
+            <input
+              type="text"
+              id="north-star-input"
+              class="north-star-input"
+              maxlength="140"
+              placeholder="Set your focus goal (e.g., Finish Web Dev course)"
+              enterkeyhint="done"
+            >
+          </label>
+        </div>
+
+        <div class="rollover-banner" id="rollover-banner" hidden>
+          <span class="rollover-text" id="rollover-text"></span>
+          <button type="button" class="text-btn accent-btn" id="rollover-btn">Roll over</button>
+        </div>
+
+        <section class="section" aria-labelledby="tasks-heading">
+          <div class="section-head">
+            <div class="section-title-group">
+              <h2 id="tasks-heading">Tasks</h2>
+              <span class="section-meta" id="pin-count" hidden></span>
+            </div>
+            <button type="button" class="text-btn" id="clear-done-btn" hidden>Clear done</button>
+          </div>
+
+          <form class="quick-add" id="task-add-form" autocomplete="off">
+            <input
+              type="text"
+              id="task-title-input"
+              class="field quick-add-input"
+              placeholder="Add a task for today"
+              maxlength="160"
+              aria-label="New task"
+              enterkeyhint="done"
+            >
+            <div class="quick-add-controls">
+              <select id="task-subject-select" class="field subject-select" aria-label="Link to subject">
+                <option value="">No subject</option>
+              </select>
+              <button type="submit" class="btn-primary add-icon-btn" aria-label="Add task">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+          </form>
+
+          <ul class="task-list surface-panel" id="task-list" hidden></ul>
+          <p class="empty-state" id="task-empty" hidden>No tasks yet. Add one above or send a milestone from Studying.</p>
+        </section>
+
+        <section class="section" aria-labelledby="snapshot-heading">
+          <div class="section-head">
+            <h2 id="snapshot-heading">Study progress</h2>
+            <button type="button" class="text-btn" id="go-studying-btn">Manage</button>
+          </div>
+          <div class="snapshot-list surface-panel" id="snapshot-list"></div>
+          <div class="empty-state" id="snapshot-empty" hidden>
+            <p>No active subjects yet.</p>
+            <button type="button" class="text-btn accent-btn" id="empty-add-subject-btn">Add your first subject</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- STUDYING -->
+      <section class="view" id="view-studying" role="tabpanel" aria-labelledby="tab-studying" hidden>
+        <div class="studying-actions">
+          <span class="section-meta" id="subjects-summary"></span>
+          <button type="button" class="btn-primary btn-compact" id="new-subject-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            New subject
+          </button>
+        </div>
+
+        <div class="subjects-stack" id="subjects-list"></div>
+
+        <div class="empty-state surface-panel" id="subjects-empty" hidden>
+          <p>Track a course, book, or skill by adding milestones to check off as you go.</p>
+          <button type="button" class="btn-primary btn-compact" id="empty-create-subject-btn">Add subject</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" role="tablist" aria-label="Primary navigation">
+      <button
+        type="button"
+        role="tab"
+        id="tab-today"
+        class="tab-btn"
+        data-view="today"
+        aria-selected="true"
+        aria-controls="view-today"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="3"/>
+          <path d="M3 10h18M8 2v4M16 2v4"/>
+          <path d="m9 15 2 2 4-4"/>
+        </svg>
+        <span>Today</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-studying"
+        class="tab-btn"
+        data-view="studying"
+        aria-selected="false"
+        aria-controls="view-studying"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>
+          <path d="M9 7h7M9 11h5"/>
+        </svg>
+        <span>Studying</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Subject Add/Edit Sheet -->
+  <dialog class="sheet" id="subject-sheet" aria-labelledby="subject-sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="subject-sheet-title">New subject</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="subject-form" class="sheet-form" autocomplete="off">
+        <div class="field-group">
+          <label class="field-label" for="subject-name-input">Subject name</label>
+          <input
+            type="text"
+            id="subject-name-input"
+            class="field"
+            maxlength="80"
+            placeholder="e.g., Japanese N4"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="subject-date-input">Target date <span class="label-opt">(optional)</span></label>
+          <div class="date-input-row">
+            <input type="date" id="subject-date-input" class="field">
+            <button type="button" class="btn-secondary btn-clear-date" id="clear-target-date-btn">Clear</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="subject-url-input">Resource link <span class="label-opt">(optional)</span></label>
+          <input
+            type="url"
+            id="subject-url-input"
+            class="field"
+            placeholder="https://..."
+            inputmode="url"
+          >
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="subject-note-input">Note <span class="label-opt">(where you left off)</span></label>
+          <input
+            type="text"
+            id="subject-note-input"
+            class="field"
+            maxlength="140"
+            placeholder="e.g., Start chapter 4 next"
+          >
+        </div>
+
+        <div class="sheet-actions">
+          <button type="submit" class="btn-primary btn-full" id="subject-save-btn">Save subject</button>
+          <button type="button" class="btn-danger-ghost btn-full" id="subject-delete-btn" hidden>Delete subject</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Settings Sheet -->
+  <dialog class="sheet" id="settings-sheet" aria-labelledby="settings-sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <h2 id="settings-sheet-title">Settings</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="setting-block">
+        <span class="field-label">Appearance</span>
+        <div class="theme-seg" role="radiogroup" aria-label="Theme">
+          <button type="button" class="theme-opt" role="radio" data-theme-value="light" aria-checked="true">Light</button>
+          <button type="button" class="theme-opt" role="radio" data-theme-value="dark" aria-checked="false">Dark</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <span class="field-label">Backup</span>
+        <div class="backup-row">
+          <button type="button" class="btn-secondary" id="export-json-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            Export JSON
+          </button>
+          <button type="button" class="btn-secondary" id="import-json-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+            Import JSON
+          </button>
+          <input type="file" id="import-file-input" accept="application/json,.json" hidden>
+        </div>
+        <p class="setting-note">All data is stored locally in this browser with no account or server. Export occasionally to keep a copy.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-msg"></span>
+  </div>
+</body>
+</html>
